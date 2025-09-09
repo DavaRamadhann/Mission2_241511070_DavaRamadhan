@@ -1,17 +1,23 @@
 <?php
 
-namespace app\Models;
-use CodeIgniter\Models;
+namespace App\Models;
+
+use CodeIgniter\Model;
 
 class MahasiswaModel extends Model
 {
-    protected $table = 'mahasiswa';
+    protected $table      = 'mahasiswa'; // Nama tabel di database
+    protected $primaryKey = 'nim';       // Primary key tabel
 
-    // fungsi untuk ambil data dengan query mentah
-    public function getMahasiswa()
+    // Kolom yang diizinkan untuk diisi
+    protected $allowedFields = ['nama', 'umur'];
+
+    public function getMahasiswa($nim = false)
     {
-        $db = \Config\Database::connect();
-        $query = $db->query("SELECT * FROM mahasiswa");
-        return $query->getResultArray(); // kembalikan segala array
+        if ($nim === false) {
+            return $this->findAll();
+        }
+
+        return $this->where(['nim' => $nim])->first();
     }
 }

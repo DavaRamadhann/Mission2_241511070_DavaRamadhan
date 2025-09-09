@@ -1,20 +1,34 @@
 <?php
 
-namespace app\Controllers;
+namespace App\Controllers;
 
-use app\Models\MahasiswaModel; // Impor model
+use App\Models\MahasiswaModel;
 
 class Mahasiswa extends BaseController
 {
-    public function display()
+    public function index()
     {
-        // Inisialisasi model
         $model = new MahasiswaModel();
+        $data = [
+            'mahasiswa' => $model->getMahasiswa(),
+            'title'     => 'Daftar Mahasiswa'
+        ];
+        return view('mahasiswa/index', $data);
+    }
 
-        // Ambil data mahasiswa dari model
-        $data['mahasiswa'] = $model->getMahasiswa();
+    public function detail($nim)
+    {
+        $model = new MahasiswaModel();
+        $data = [
+            'mahasiswa' => $model->getMahasiswa($nim),
+            'title'     => 'Detail Mahasiswa'
+        ];
 
-        // Tampilkan view dengan data
-        return view('Mahasiswa/DisplayMahasiswa', $data);
+        // Jika data mahasiswa tidak ditemukan
+        if (empty($data['mahasiswa'])) {
+            throw new \CodeIgniter\Exceptions\PageNotFoundException('Mahasiswa dengan NIM ' . $nim . ' tidak ditemukan.');
+        }
+
+        return view('mahasiswa/detail', $data);
     }
 }
